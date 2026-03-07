@@ -1,0 +1,1 @@
+{"buildCommand": "npm run build:production", "outputDirectory": "out", "installCommand": "npm install", "framework": "nextjs", "regions": ["cdg1"]}

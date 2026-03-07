@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  gp-express:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_BASE_URL=https://votre-domaine.com
+      - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_xxx
+      - STRIPE_SECRET_KEY=sk_live_xxx
+      - JWT_SECRET=votre_secret_jwt_super_secure
+    volumes:
+      - ./node_modules:/app/node_modules
+      - ./out:/app/out
+      - ./.env.production:/app/.env.local
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - gp-express-network
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - gp-express
+    networks:
+      - gp-express-network
+    restart: unless-stopped
+
+networks:
+  gp-express-network:
+    driver: bridge
